@@ -1,6 +1,6 @@
 # MTB trail tiles
 
-Static tiles of mountain bike trails from OpenStreetMap, for the **MTB Trails** extension for the XCADEY ALPHA 800.
+Static tiles of mountain bike trails from OpenStreetMap, for the [**MTB Trails**](https://github.com/thestuffa/alpha800-extensions) extension for the XCADEY ALPHA 800.
 The extension downloads the few squares around the rider (or along a selected course) and shows the trail's name,
 MTB difficulty and one-way warnings, and draws graded trails on the ride map.
 
