@@ -17,7 +17,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -29,17 +29,30 @@ jobs:
           pip install -q -r requirements.txt
           python -m unittest -q test_build_tiles
       - name: Download and filter extracts
+        # The openstreetmap.fr mirror is much faster from GitHub's runners than Geofabrik (often ~0.4 MB/s);
+        # Geofabrik is the fallback. Regions download in parallel.
         run: |
           mkdir -p data
+          fetch() {
+            region=$1; name=$(basename "$region")
+            for url in "https://download.openstreetmap.fr/extracts/$region-latest.osm.pbf" \
+                       "https://download.geofabrik.de/$region-latest.osm.pbf"; do
+              if curl -sSfL --retry 3 -A "alpha800-trail-tiles (GitHub Actions)" -o "data/$name.osm.pbf" "$url"; then
+                echo "$name from $url: $(du -h "data/$name.osm.pbf" | cut -f1)"
+                # Keep only highways and their nodes, so the location index stays small.
+                osmium tags-filter "data/$name.osm.pbf" w/highway -o "data/$name.highways.osm.pbf"
+                rm "data/$name.osm.pbf"
+                return 0
+              fi
+            done
+            return 1
+          }
+          pids=()
           while read -r region; do
             [ -z "$region" ] && continue
-            name=$(basename "$region")
-            curl -sSfL -A "alpha800-trail-tiles (GitHub Actions)" -o "data/$name.osm.pbf" \
-              "https://download.geofabrik.de/$region-latest.osm.pbf"
-            # Keep only highways and their nodes, so the location index stays small.
-            osmium tags-filter "data/$name.osm.pbf" w/highway -o "data/$name.highways.osm.pbf"
-            rm "data/$name.osm.pbf"
+            fetch "$region" < /dev/null & pids+=($!)
           done < regions.txt
+          for pid in "${pids[@]}"; do wait "$pid"; done
           ls -la data
       - name: Build tiles
         run: |

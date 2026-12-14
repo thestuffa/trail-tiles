@@ -35,10 +35,10 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 ```
 
 The **Build trail tiles** workflow does this monthly for the regions in `regions.txt` (Geofabrik extract paths) and
-publishes the result to GitHub Pages. Add a region by adding a line; the Pages site is limited to about 1 GB.
+publishes the result to GitHub Pages. Add a region by adding a line (a path that exists on both download sites); the Pages site is limited to about 1 GB.
 
 ## Licence
 
 Data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the
 [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/). The tiles are a derived database and are
-published under the ODbL too. Extracts come from [Geofabrik](https://download.geofabrik.de/).
+published under the ODbL too. Extracts come from the [openstreetmap.fr mirror](https://download.openstreetmap.fr/extracts/), with [Geofabrik](https://download.geofabrik.de/) as fallback.
