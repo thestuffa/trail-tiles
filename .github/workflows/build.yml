@@ -1,0 +1,62 @@
+name: Build trail tiles
+
+on:
+  schedule:
+    - cron: "17 3 2 * *" # monthly, the 2nd at 03:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install tools
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q osmium-tool
+          pip install -q -r requirements.txt
+          python -m unittest -q test_build_tiles
+      - name: Download and filter extracts
+        run: |
+          mkdir -p data
+          while read -r region; do
+            [ -z "$region" ] && continue
+            name=$(basename "$region")
+            curl -sSfL -A "alpha800-trail-tiles (GitHub Actions)" -o "data/$name.osm.pbf" \
+              "https://download.geofabrik.de/$region-latest.osm.pbf"
+            # Keep only highways and their nodes, so the location index stays small.
+            osmium tags-filter "data/$name.osm.pbf" w/highway -o "data/$name.highways.osm.pbf"
+            rm "data/$name.osm.pbf"
+          done < regions.txt
+          ls -la data
+      - name: Build tiles
+        run: |
+          cp -r site public
+          python build_tiles.py public data/*.highways.osm.pbf
+          du -sh public
+          find public -type f | wc -l
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
