@@ -39,6 +39,6 @@ publishes the result to GitHub Pages. Add a region by adding a line (a path that
 
 ## Licence
 
-Data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the
+The code is under the [MIT License](LICENSE). The data isn't: it's © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the
 [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/). The tiles are a derived database and are
 published under the ODbL too. Extracts come from the [openstreetmap.fr mirror](https://download.openstreetmap.fr/extracts/), with [Geofabrik](https://download.geofabrik.de/) as fallback.
