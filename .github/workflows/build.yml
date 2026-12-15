@@ -1,4 +1,4 @@
-name: Build trail tiles
+name: Build trail and road tiles
 
 on:
   schedule:
@@ -27,7 +27,7 @@ jobs:
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q osmium-tool
           pip install -q -r requirements.txt
-          python -m unittest -q test_build_tiles
+          python -m unittest -q test_build_tiles test_build_roads
       - name: Download and filter extracts
         # The openstreetmap.fr mirror is much faster from GitHub's runners than Geofabrik (often ~0.4 MB/s);
         # Geofabrik is the fallback. Regions download in parallel.
@@ -60,6 +60,19 @@ jobs:
           python build_tiles.py public data/*.highways.osm.pbf
           du -sh public
           find public -type f | wc -l
+      # Copernicus GLO-90 terrain tiles for the road tiles' elevation; they rarely change, so they're kept between
+      # runs.
+      - uses: actions/cache@v4
+        with:
+          path: dem
+          key: dem-glo90-${{ hashFiles('regions.txt') }}
+          restore-keys: dem-glo90-
+      - name: Build road tiles
+        run: |
+          python build_roads.py public dem data/*.highways.osm.pbf
+          du -sh public/roads
+          find public/roads -type f | wc -l
+          du -sh public
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public

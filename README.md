@@ -37,6 +37,25 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 The **Build trail tiles** workflow does this monthly for the regions in `regions.txt` (Geofabrik extract paths) and
 publishes the result to GitHub Pages. Add a region by adding a line (a path that exists on both download sites); the Pages site is limited to about 1 GB.
 
+## Road tiles
+
+`roads/v1/<row>/<column>.bin`, on the same 0.02° grid, holds every way a bike can ride (roads from trunk down to
+living streets, tracks, paths, bridleways, cycleways and footways other than sidewalks) with the elevation of each
+point, for the [**Climbs Ahead**](https://github.com/thestuffa/alpha800-extensions/tree/main/extensions/climbs)
+extension. Ways are split at junctions, simplified to 5 m and cut exactly at square borders, so pieces meet at the
+same point. The binary format is described at the top of `build_roads.py`; `roads/v1/coverage.json` lists the
+cells built, as for trails.
+
+Elevation comes from the [Copernicus GLO-90](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model)
+terrain model (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by
+the European Union and ESA), read from its open copy on AWS. The workflow keeps the downloaded terrain tiles
+between runs.
+
+```sh
+.venv/bin/python -m unittest test_build_roads
+.venv/bin/python build_roads.py out dem region.osm.pbf [more.osm.pbf ...]
+```
+
 ## Licence
 
 The code is under the [MIT License](LICENSE). The data isn't: it's © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the

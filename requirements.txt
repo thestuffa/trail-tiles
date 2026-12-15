@@ -1,1 +1,2 @@
 osmium>=4
+rasterio>=1.3
